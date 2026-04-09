@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -112,17 +113,18 @@ class AuthController extends Controller
      */
     public function generateHandle(Request $request)
     {
+        Log::info('Generating handle with input:', $request->all());
         $validated = $request->validate([
-            'name' => 'sometimes|string|max:255',
+            'username' => 'sometimes|string|max:255',
             'email' => 'sometimes|email|max:255',
         ]);
 
-        $input = $validated['name'] ?? $validated['email'] ?? null;
+        $input = $validated['username'] ?? $validated['email'] ?? null;
 
         if (!$input) {
             return response()->json([
                 'success' => false,
-                'message' => 'Name or email is required',
+                'message' => 'Username or email is required',
             ], 400);
         }
 
@@ -169,7 +171,7 @@ class AuthController extends Controller
             $counter++;
         }
 
-        return $handle;
+        return "@" . $handle;
     }
 
     /**
